@@ -24,9 +24,7 @@
         {
           "id": "system-06-e",
           "node": "fdt",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "找实际运行的设备树",
           "scene": "QEMU 启动时可能有多份 DTB。",
           "evidence": "候选文件：board.dtb\n运行系统已提供 /sys/firmware/devicetree/base",
@@ -39,14 +37,15 @@
           "answer": 0,
           "hint": "先查内核实际使用的描述。",
           "why": "运行中的设备树更接近内核当前所见。",
-          "next": "找到主桥的 compatible 和 reg。"
+          "next": "找到主桥的 compatible 和 reg。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "system-06-m",
           "node": "fdt",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "区分配置和地址窗口",
           "scene": "你在阅读通用 ECAM 主桥节点。",
           "evidence": "compatible = pci-host-ecam-generic\nreg\nranges",
@@ -59,14 +58,15 @@
           "answer": 1,
           "hint": "配置空间和下游地址窗口各有用途。",
           "why": "该通用绑定下 reg 描述配置访问窗口。",
-          "next": "另行检查 ranges 的映射与驱动资源。"
+          "next": "另行检查 ranges 的映射与驱动资源。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "system-06-h",
           "node": "pci",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "端点已出现但寄存器读失败",
           "scene": "Linux 看到该功能，驱动访问控制寄存器时报错。",
           "evidence": "lspci 可读设备标识\ndriver: device register read failed",
@@ -79,7 +79,10 @@
           "answer": 2,
           "hint": "先留下已经证实的配置空间访问。",
           "why": "配置读出和访问设备内存属于不同路径。",
-          "next": "核对端点资源和主桥映射。"
+          "next": "核对端点资源和主桥映射。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": null
@@ -197,9 +200,7 @@
         {
           "id": "system-08-e",
           "node": "block",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "判断已走到哪一层",
           "scene": "机器进入 dracut emergency shell。",
           "evidence": "Linux version ...\ndracut: Warning: /dev/disk/by-uuid/... does not exist",
@@ -212,14 +213,15 @@
           "answer": 1,
           "hint": "先识别日志由哪一层产生。",
           "why": "dracut 在 Linux 早期用户态工作。根设备缺失还需区分驱动、块设备和标识。",
-          "next": "在当前环境检查 PCI 功能、驱动绑定和块设备。"
+          "next": "在当前环境检查 PCI 功能、驱动绑定和块设备。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "system-08-m",
           "node": "block",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "找第一个缺失的证据",
           "scene": "安装器里有 RAID 逻辑盘，正式启动卡在挂载根分区。",
           "evidence": "正式启动的 lspci 显示 RAID 控制器\n该设备没有 driver 链接\nlsblk 只显示 USB 救援盘",
@@ -232,14 +234,15 @@
           "answer": 0,
           "hint": "控制器已经枚举，目标块设备尚未出现。",
           "why": "当前证据首先在驱动绑定处中断。根设备参数要等目标块设备出现后再核对。",
-          "next": "定位实际启动项对应的内核和 initramfs，再查看其中的驱动。"
+          "next": "定位实际启动项对应的内核和 initramfs，再查看其中的驱动。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "system-08-h",
           "node": "block",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "根据对照结果选修复方向",
           "scene": "在相同内核版本的救援环境中做一次受控试验。",
           "evidence": "失败时 PCI 功能存在，但无驱动、无目标盘\n手动加载匹配模块后出现目标盘，blkid 显示 UUID 与 root= 一致\nlsinitrd 检查实际启动镜像，未找到该模块",
@@ -252,7 +255,10 @@
           "answer": 2,
           "hint": "找出试验中改变的有效变量。",
           "why": "手动加载使块设备和原 UUID 同时恢复，且镜像缺模块。对同一路线复测可验证早期驱动假设。",
-          "next": "保留修复前后的 lsinitrd、驱动绑定和根设备出现记录。"
+          "next": "保留修复前后的 lsinitrd、驱动绑定和根设备出现记录。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": {
@@ -284,9 +290,7 @@
         {
           "id": "system-09-e",
           "node": "pci",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "从输出读出实际链路",
           "scene": "同一个端点给出两组链路信息。",
           "evidence": "LnkCap: Speed 16GT/s, Width x4\nLnkSta: Speed 8GT/s, Width x2",
@@ -299,14 +303,15 @@
           "answer": 0,
           "hint": "先区分 Cap 和 Sta。",
           "why": "当前结果取 LnkSta 的 8 GT/s 和 x2。",
-          "next": "核对直接相连的上游端口。"
+          "next": "核对直接相连的上游端口。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "system-09-m",
           "node": "pci",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "计算当前链路单方向上限",
           "scene": "实际是 Gen3 ×2，采用 128b/130b 编码。",
           "evidence": "当前每通道 8 GT/s，两条通道",
@@ -319,14 +324,15 @@
           "answer": 1,
           "hint": "先乘两条通道，再乘 128/130，最后从 bit 换算成 byte。",
           "why": "8 × 2 × 128/130 ÷ 8 约等于 1.97 GB/s，尚未扣事务开销。",
-          "next": "记录实际负载参数，再和实测吞吐比较。"
+          "next": "记录实际负载参数，再和实测吞吐比较。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "system-09-h",
           "node": "pci",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "定位拓扑中的限制段",
           "scene": "NVMe 经过 PCIe switch 接入，项目要求复核整条主机路径。",
           "evidence": "端点到 switch 下游口是 Gen4 ×4\nswitch 上行口到根端口是 Gen3 ×2\n单盘顺序读实测 1.6 GB/s",
@@ -339,7 +345,10 @@
           "answer": 2,
           "hint": "端点到 switch 之间只占整条路径的一跳。",
           "why": "上行链路上限更低。保持设备和负载相同、只改变上游路径，有助于验证链路是否是瓶颈。",
-          "next": "验收分别记录协商目标、逐跳实际状态和同条件实测。"
+          "next": "验收分别记录协商目标、逐跳实际状态和同条件实测。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": {
@@ -375,9 +384,7 @@
         {
           "id": "pcie-w47-01-e",
           "node": "fdt",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "认出配置窗口",
           "scene": "通用 ECAM 主桥要读端点身份。",
           "evidence": "compatible = pci-host-ecam-generic\nreg 与 ranges 都存在",
@@ -390,14 +397,15 @@
           "answer": 1,
           "hint": "先想内核正在访问配置空间还是设备寄存器。",
           "why": "在此通用绑定中，reg 描述 ECAM 配置窗口。",
-          "next": "随后核对目标总线号是否在主桥覆盖范围内。"
+          "next": "随后核对目标总线号是否在主桥覆盖范围内。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "pcie-w47-01-m",
           "node": "fdt",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "手算主机资源地址",
           "scene": "一张端点的 BAR 位于已知 PCI 窗口。",
           "evidence": "PCI 起点 0x40000000，CPU 起点 0x90000000\nBAR 总线地址 0x40002000",
@@ -410,14 +418,15 @@
           "answer": 2,
           "hint": "先求它在 PCI 窗口内的偏移。",
           "why": "偏移为 0x2000，应用到主机窗口起点。",
-          "next": "再拿 sysfs resource 检查这一段的起止地址。"
+          "next": "再拿 sysfs resource 检查这一段的起止地址。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "pcie-w47-01-h",
           "node": "fdt",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "定位没生效的改动",
           "scene": "你改了候选 DTB，重启后 BAR 故障不变。",
           "evidence": "目标设备 Vendor ID 可读\n运行时仍报告旧的内存窗口",
@@ -430,7 +439,10 @@
           "answer": 0,
           "hint": "设备身份已可读取，先查改动有没有进入运行系统。",
           "why": "若运行树未变化，需要查 DTB 来源。如果运行树已变化，再比较实际资源与窗口。",
-          "next": "核对节点路径、节点属性、固件选择和内核现场四项证据。"
+          "next": "核对节点路径、节点属性、固件选择和内核现场四项证据。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": {
@@ -466,9 +478,7 @@
         {
           "id": "pcie-w47-02-e",
           "node": "uefi-boot",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "理解 UEFI 输出的边界",
           "scene": "屏幕显示 UEFI 启动菜单。",
           "evidence": "菜单里有 Linux 启动项\n尚无内核枚举日志",
@@ -481,14 +491,15 @@
           "answer": 2,
           "hint": "当前证据来自固件。",
           "why": "菜单证明固件到了启动管理界面。",
-          "next": "进系统抓与目标主桥相关的日志。"
+          "next": "进系统抓与目标主桥相关的日志。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "pcie-w47-02-m",
           "node": "fdt",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "选择 ACPI 取证入口",
           "scene": "系统日志已确认目标根桥走 ACPI。",
           "evidence": "MCFG 有对应段\nBAR 分配报空间不足",
@@ -501,14 +512,15 @@
           "answer": 1,
           "hint": "现在缺的是主桥的资源窗口信息。",
           "why": "MCFG 用于配置访问，根桥资源优先看 _CRS 和内核实际采纳的范围。",
-          "next": "对照 Linux resource 及同一段的根桥日志。"
+          "next": "对照 Linux resource 及同一段的根桥日志。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "pcie-w47-02-h",
           "node": "pci",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "对齐两个启动路径",
           "scene": "A 从 OF 匹配主桥，B 从 ACPI 枚举主桥。",
           "evidence": "两次同一块端点\n不同的 PCI 根资源窗口",
@@ -521,7 +533,10 @@
           "answer": 2,
           "hint": "先确保是在比较同一个设备的上游根桥。",
           "why": "两条路径应按实际生效的描述和根桥对应，才能做有效的差异定位。",
-          "next": "保存两次的域、根总线、控制器和资源范围。"
+          "next": "保存两次的域、根总线、控制器和资源范围。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": {
@@ -557,9 +572,7 @@
         {
           "id": "pcie-w47-03-e",
           "node": "pci",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "查当前驱动",
           "scene": "候选模块与当前绑定结果可能不同。",
           "evidence": "lspci -nnk 有 Kernel modules\nsysfs 能检查 driver 链接",
@@ -572,14 +585,15 @@
           "answer": 0,
           "hint": "区分模块候选和设备绑定。",
           "why": "driver 链接直接指向设备当前绑定的驱动。",
-          "next": "再核对是否是预期驱动。"
+          "next": "再核对是否是预期驱动。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "pcie-w47-03-m",
           "node": "pci",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "识别 probe 已经运行",
           "scene": "目标设备身份和 BAR 均可读。",
           "evidence": "驱动日志：同一 BDF，failed to map BAR\n当前无 driver 链接",
@@ -592,14 +606,15 @@
           "answer": 2,
           "hint": "看失败日志由谁打印。",
           "why": "带目标 BDF 的驱动错误证明它进入过初始化代码。",
-          "next": "检查 Region、resource 和该驱动的映射调用。"
+          "next": "检查 Region、resource 和该驱动的映射调用。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "pcie-w47-03-h",
           "node": "block",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "确认驱动与对象的分界",
           "scene": "某控制器已绑定预期驱动。",
           "evidence": "有 driver 链接\nlsblk 没目标磁盘\n当前日志无 BAR 分配错误",
@@ -612,7 +627,10 @@
           "answer": 1,
           "hint": "把现有绑定证据留住。",
           "why": "从控制器到可用块设备还要经过协议和对象探测。",
-          "next": "按实际设备类型选 nvme list-ns 或 lsscsi 等接口。"
+          "next": "按实际设备类型选 nvme list-ns 或 lsscsi 等接口。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": {
@@ -648,9 +666,7 @@
         {
           "id": "pcie-w47-04-e",
           "node": "pci",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "区分门铃与 DMA",
           "scene": "驱动的调试计数显示门铃写入。",
           "evidence": "BAR 已映射\n尚无设备完成记录",
@@ -663,14 +679,15 @@
           "answer": 1,
           "hint": "门铃写由 CPU 发起。",
           "why": "门铃属于控制寄存器访问，DMA 与 IRQ 仍要各自检查。",
-          "next": "下一步查队列及 DMA 映射错误。"
+          "next": "下一步查队列及 DMA 映射错误。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "pcie-w47-04-m",
           "node": "pci",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "选取中断计数的对照",
           "scene": "你怀疑 MSI 没送达。",
           "evidence": "已找到对应 IRQ\n当前只看了一次空闲计数",
@@ -683,14 +700,15 @@
           "answer": 0,
           "hint": "计数要有时间差和真实请求。",
           "why": "两次同源计数加已知触发更能说明通路状态。",
-          "next": "在测试记录上注明 IRQ 号和负载。"
+          "next": "在测试记录上注明 IRQ 号和负载。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "pcie-w47-04-h",
           "node": "pci",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "优先追到 DMA fault",
           "scene": "设备队列一直超时。",
           "evidence": "门铃动作已记录\n日志同时出现该 BDF 的 IOMMU translation fault",
@@ -703,7 +721,10 @@
           "answer": 2,
           "hint": "故障类型已经指向一次地址翻译。",
           "why": "映射失败可能阻止设备读写队列，完成和中断自然可能缺失。",
-          "next": "确认 fault 地址、权限及 DMA 映射生命周期。"
+          "next": "确认 fault 地址、权限及 DMA 映射生命周期。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": {
@@ -739,9 +760,7 @@
         {
           "id": "pcie-w47-05-e",
           "node": "pci",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "读当前协商",
           "scene": "端点暴露链接能力和状态。",
           "evidence": "LnkCap: Speed 16GT/s, Width x4\nLnkSta: Speed 8GT/s, Width x4",
@@ -754,14 +773,15 @@
           "answer": 2,
           "hint": "Cap 是能力，Sta 是状态。",
           "why": "实际速率是 8 GT/s，宽度为 x4。",
-          "next": "到相邻上游端口抓同一字段。"
+          "next": "到相邻上游端口抓同一字段。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "pcie-w47-05-m",
           "node": "pci",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "找全路径瓶颈",
           "scene": "端点相邻链路达到预期。",
           "evidence": "端点 16 GT/s x4\n交换机上行 8 GT/s x4\n同个上行还有第二张卡",
@@ -774,14 +794,15 @@
           "answer": 1,
           "hint": "端点和上行是两条链路。",
           "why": "单卡和双卡负载差异能检验共享上行是否受限。",
-          "next": "记录两组负载参数和链路信息。"
+          "next": "记录两组负载参数和链路信息。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "pcie-w47-05-h",
           "node": "pci",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "区分带宽与可靠性",
           "scene": "压力期间吞吐有周期性跌落。",
           "evidence": "空闲与负载两端状态发生变化\n同时 AER 计数增加",
@@ -794,7 +815,10 @@
           "answer": 0,
           "hint": "寻找波动是否在同一时间发生。",
           "why": "时间对齐可以检验链路变化与吞吐跌落是否相关，因果仍需对照。",
-          "next": "择一更换槽位或一张已知正常的卡做受控对比。"
+          "next": "择一更换槽位或一张已知正常的卡做受控对比。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": {
@@ -830,9 +854,7 @@
         {
           "id": "pcie-w47-06-e",
           "node": "uefi-storage",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "确认命名空间",
           "scene": "固件日志看到 NVMe PCI 控制器。",
           "evidence": "有 Vendor ID 和 Device ID\n无命名空间证据",
@@ -845,14 +867,15 @@
           "answer": 0,
           "hint": "先证明有可读的存储对象。",
           "why": "PCI 控制器是硬件功能，命名空间才是后续分区访问的基础。",
-          "next": "在固件环境检查设备和文件系统映射。"
+          "next": "在固件环境检查设备和文件系统映射。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "pcie-w47-06-m",
           "node": "uefi-boot",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "辨认启动项指向",
           "scene": "Linux 可见新盘和新盘 ESP。",
           "evidence": "Boot0007 的分区标识属于旧盘\n新盘有同名 EFI 文件",
@@ -865,14 +888,15 @@
           "answer": 1,
           "hint": "同名文件也需要先定位到正确分区。",
           "why": "启动项的设备路径仍指向旧盘。",
-          "next": "对照 Boot0007、PARTUUID 和 EFI 目录。"
+          "next": "对照 Boot0007、PARTUUID 和 EFI 目录。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "pcie-w47-06-h",
           "node": "uefi-boot",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "控制路径和文件都正确",
           "scene": "启动项路径与 ESP 一致，EFI 文件可读。",
           "evidence": "命名空间可用\n启动 EFI 文件时报告验证失败",
@@ -885,7 +909,10 @@
           "answer": 2,
           "hint": "读文件成功，失败是在装载或验证。",
           "why": "检查镜像属性和具体验证结果能继续定位加载阶段。",
-          "next": "保留固件错误、EFI 文件身份和策略状态。"
+          "next": "保留固件错误、EFI 文件身份和策略状态。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": {
@@ -921,9 +948,7 @@
         {
           "id": "pcie-w47-07-e",
           "node": "pci",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "选择 USB 的下游视角",
           "scene": "已经看到 PCI 上的 xHCI 控制器。",
           "evidence": "U 盘已插入\n需要看 USB 设备及接口驱动",
@@ -936,14 +961,15 @@
           "answer": 2,
           "hint": "要看的是 USB 自己的总线拓扑。",
           "why": "lsusb -t 展示 USB 拓扑、速率和接口绑定情况。",
-          "next": "再用日志和 lsblk 看块设备是否生成。"
+          "next": "再用日志和 lsblk 看块设备是否生成。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "pcie-w47-07-m",
           "node": "block",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "追踪 RAID 逻辑卷",
           "scene": "BMC 能看到两块物理盘。",
           "evidence": "PCI RAID 控制器驱动已绑定\nLinux 无目标逻辑卷",
@@ -956,14 +982,15 @@
           "answer": 0,
           "hint": "有物理盘和有 OS 可见卷分属不同层。",
           "why": "需要确认控制器实际向主机暴露哪些对象。",
-          "next": "只读核对厂商工具和 OS 设备清单。"
+          "next": "只读核对厂商工具和 OS 设备清单。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "pcie-w47-07-h",
           "node": "block",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "验证 USB 存储完整路径",
           "scene": "xHCI 已绑定，USB 拓扑里也出现了 U 盘。",
           "evidence": "对应接口没有存储驱动\nlsblk 无该设备",
@@ -976,7 +1003,10 @@
           "answer": 1,
           "hint": "USB 子设备已经出现，缺的是接口到功能对象。",
           "why": "接口匹配和存储驱动日志位于当前断点。",
-          "next": "先抓日志，再针对当前内核配置做比较。"
+          "next": "先抓日志，再针对当前内核配置做比较。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": {
@@ -1012,9 +1042,7 @@
         {
           "id": "pcie-w47-08-e",
           "node": "pci",
-          "section": 0,
           "kind": "training",
-          "prereq": [],
           "title": "选择拓扑基线",
           "scene": "你要比较同一台机器升级前后。",
           "evidence": "三类端点都要按上游路径核对\n机器可能有多个 PCI 域",
@@ -1027,14 +1055,15 @@
           "answer": 1,
           "hint": "需要带域的 PCI 树。",
           "why": "树结构能将端点与其上游路径联系起来。",
-          "next": "同时留完整 BDF 表和硬件槽位映射。"
+          "next": "同时留完整 BDF 表和硬件槽位映射。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
         },
         {
           "id": "pcie-w47-08-m",
           "node": "block",
-          "section": 1,
           "kind": "training",
-          "prereq": [],
           "title": "找到 NVMe 的最后已知点",
           "scene": "新固件下控制器出现在 lspci，驱动也已绑定。",
           "evidence": "没有块设备\n无已确认的 namespace",
@@ -1047,14 +1076,15 @@
           "answer": 2,
           "hint": "验收要保留每一步已经成立的结论。",
           "why": "控制器出现和绑定成功都不足以证明命名空间已可用。",
-          "next": "检查 nvme list-ns 和控制器日志。"
+          "next": "检查 nvme list-ns 和控制器日志。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
         },
         {
           "id": "pcie-w47-08-h",
           "node": "pci",
-          "section": 2,
           "kind": "training",
-          "prereq": [],
           "title": "找出最先回到 PCI 层的设备",
           "scene": "升级后检查三类设备。",
           "evidence": "NVMe 端点存在但无 namespace\nUSB 存储已出现但只协商到 480 Mb/s\nBMC 有盘记录，Linux 找不到 RAID 卡 PCI 功能",
@@ -1067,7 +1097,10 @@
           "answer": 0,
           "hint": "先找最早缺失的必要阶段。",
           "why": "BMC 的库存不能证明 Linux 已经读到 RAID 卡的 PCI 配置空间。",
-          "next": "用相同槽位及旧固件快照对照链路和配置读。"
+          "next": "用相同槽位及旧固件快照对照链路和配置读。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
         }
       ],
       "reference": {
@@ -1117,8 +1150,9 @@
       ],
       "questions": [
         {
+          "id": "edk2-c1-s3-e",
           "node": "fdt",
-          "section": 2,
+          "kind": "training",
           "title": "设备身份读到了，证明哪条路",
           "scene": "同一 PCI 功能的厂商号稳定可读，BAR 尚未完成分配。",
           "evidence": "Vendor ID = 0x1234\nBAR allocation 尚无成功记录",
@@ -1133,19 +1167,20 @@
           "hint": "区分读取 BAR 寄存器与访问 BAR 指向的寄存器。",
           "why": "厂商号位于配置空间。这个结果支持配置访问成功，设备 MMIO、DMA 与存储对象仍需独立证据。",
           "next": "核对同一功能的 BAR 需求、实际分配结果与根桥窗口。",
+          "prereq": [],
+          "section": 2,
+          "level": 0,
           "optionFeedback": [
             "尚无 DMA 地址、映射和设备完成的证据。",
             "对。读到有效 Vendor ID 先确认配置访问这一层。",
             "BAR 尚未分配，不能据此确认设备寄存器可访问。",
             "命名空间在更下游，配置读不能证明它已注册。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c1-s3-e"
+          ]
         },
         {
+          "id": "edk2-c1-s3-m",
           "node": "fdt",
-          "section": 2,
+          "kind": "training",
           "title": "换参数复测 ECAM 容量",
           "scene": "教学平台采用标准 ECAM，基址对应总线零，覆盖总线 0x00 到 0x1f。",
           "evidence": "每个功能预留 4096 字节\n设备 BAR 需要 64 MiB",
@@ -1160,19 +1195,20 @@
           "hint": "先数包含首尾的总线数量，再用每总线的标准 ECAM 大小。",
           "why": "0x00 到 0x1f 共32条总线，每总线1 MiB，合计32 MiB。BAR 的64 MiB应放进相应设备资源窗口，不加入该计算。",
           "next": "分别记录 ECAM 总线覆盖与可分配 MMIO 窗口，再检查 BAR。",
+          "prereq": [],
+          "section": 2,
+          "level": 1,
           "optionFeedback": [
             "总线数量为32，十六进制位数不是空间大小。",
             "BAR 是另一种资源需求，不决定 ECAM 容量。",
             "对。32乘1 MiB得到32 MiB，两条路径分别核对。",
             "配置访问空间和 BAR 窗口不按此方式相加。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c1-s3-m"
+          ]
         },
         {
+          "id": "edk2-c1-s3-h",
           "node": "pci",
-          "section": 5,
+          "kind": "training",
           "title": "固件正常，Linux 窗口较小",
           "scene": "同一实验板与同一张卡，两次启动的 PCI 身份一致，当前日志明确目标根桥走 ACPI。",
           "evidence": "UEFI：BAR 分配成功\nLinux：BAR no space\nLinux 采纳的根桥窗口小于 UEFI 窗口",
@@ -1187,15 +1223,15 @@
           "hint": "配置读已通，差异明确出现在设备资源窗口，且当前走 ACPI。",
           "why": "先对齐根桥与资源来源，检查 ACPI 根桥资源、固件生成与内核实际采纳范围。现有证据尚不足以把失败归到 NVMe 或启动变量。",
           "next": "保留两次平台版本、根桥身份、BAR 类型长度与对应窗口。",
+          "prereq": [],
+          "section": 5,
+          "level": 2,
           "optionFeedback": [
             "对。它直接检验已观测的窗口差异从哪一层产生。",
             "没有证据表明配置覆盖不足，扩大 ECAM 不直接增加 BAR 空间。",
             "资源分配失败发生在命名空间初始化之前。",
             "启动项不解释 Linux 采纳的根桥资源差异。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c1-s3-h"
+          ]
         }
       ],
       "reference": {
@@ -1245,8 +1281,9 @@
       ],
       "questions": [
         {
+          "id": "edk2-c2-s1-e",
           "node": "boot",
-          "section": 3,
+          "kind": "training",
           "title": "先确认 x0 的角色",
           "scene": "你读的是本课固定版本 Arm SEC 的 AArch64 入口。",
           "evidence": "ldr x0, [x2, #8]\n随后调用 CEntryPoint\nCEntryPoint 原型接收 EFI_PEI_CORE_ENTRY_POINT",
@@ -1261,19 +1298,20 @@
           "hint": "寄存器的意义由当前边界和函数原型决定。",
           "why": "该固定实现把读取的 PEI 核心入口放入 x0。不能把 Linux 的某种交接约定套到 SEC 的 C 函数入口。",
           "next": "继续追 SecMain 如何准备交接结构并调用该入口。",
+          "prereq": [],
+          "section": 3,
+          "level": 0,
           "optionFeedback": [
             "不同交接边界参数不同，这里不是 Linux 入口。",
             "当前原型不把 x0 定义为栈顶。",
             "HOB 列表由 PEI 累积，不是这个参数。",
             "对。读原型并追上游赋值可确认其角色。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s1-e"
+          ]
         },
         {
+          "id": "edk2-c2-s1-m",
           "node": "boot",
-          "section": 5,
+          "kind": "training",
           "title": "断点命中但串口没有新输出",
           "scene": "同一固件映像的 PeiCore 入口已被调试器命中，随后未见新增串口日志。",
           "evidence": "映像与符号已匹配\nPeiCore 入口断点命中\n串口无下一行",
@@ -1288,19 +1326,20 @@
           "hint": "入口的执行证据比是否出现某条输出更直接。",
           "why": "入口断点确认控制流已到 PEI。后续可能是内部失败、等待或输出条件，需要再划边界。",
           "next": "在已确认入口之后选最近一个分支或返回点增加观测。",
+          "prereq": [],
+          "section": 5,
+          "level": 1,
           "optionFeedback": [
             "对。保留入口证据，再定位后续路径。",
             "与已经命中的正确入口断点矛盾。",
             "进入核心不等于后续迁移已完成。",
             "没有任何 Linux 入口证据。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s1-m"
+          ]
         },
         {
+          "id": "edk2-c2-s1-h",
           "node": "boot",
-          "section": 5,
+          "kind": "training",
           "title": "交接后的第一次栈访问异常",
           "scene": "核心入口地址与本次装载映像匹配，转入入口后首次保存寄存器的栈写触发异常。",
           "evidence": "PC 已到核心入口\n异常类型为数据访问\n故障指令使用 SP\n新栈范围尚未验证",
@@ -1315,15 +1354,15 @@
           "hint": "已知故障指令使用栈，先验证这一条访问。",
           "why": "最早未证实的是当前栈地址能否按现有翻译与属性写入。设备枚举尚无相关证据，跨架构权限也不能机械等同。",
           "next": "按异常类型核对 ESR、有效的故障地址、SP 与对应内存映射。",
+          "prereq": [],
+          "section": 5,
+          "level": 2,
           "optionFeedback": [
             "当前失败发生在入口首次栈访问，后续模块调度尚不是第一处缺口。",
             "入口与符号已经匹配，先解释直接失败的栈访问。",
             "对。检查与故障指令直接相关的地址和环境。",
             "现有观测指向 SP，修改另一份输入不能替代栈验证。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s1-h"
+          ]
         }
       ],
       "reference": {
@@ -1373,8 +1412,9 @@
       ],
       "questions": [
         {
+          "id": "edk2-c2-s2-e",
           "node": "boot",
-          "section": 1,
+          "kind": "training",
           "title": "模块存在还差什么",
           "scene": "已提取实际刷入的固件卷，确认目标 PEIM 文件存在，但没有运行日志。",
           "evidence": "目标文件 GUID 已在实际 FV 找到\n尚无调度与入口记录",
@@ -1389,19 +1429,20 @@
           "hint": "镜像内容与运行状态需要不同观测。",
           "why": "文件存在尚未说明调度器可见、依赖满足和入口执行。先沿发现、依赖、装载、入口依次确认。",
           "next": "从调度器记录目标 FV 和文件身份，再查 Depex 所需 PPI。",
+          "prereq": [],
+          "section": 1,
+          "level": 0,
           "optionFeedback": [
             "改顺序不替代当前依赖和执行证据。",
             "对。它能确定第一处未推进的边界。",
             "Linux 对象不是 PEI 调度的直接证据。",
             "文件存在不代表发布接口的代码已经执行。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s2-e"
+          ]
         },
         {
+          "id": "edk2-c2-s2-m",
           "node": "boot",
-          "section": 2,
+          "kind": "training",
           "title": "沿生产者找到等待原因",
           "scene": "教学中甲应发布 A；乙依赖 A 并发布 B；丙依赖 B。",
           "evidence": "甲已进入，发布 A 前返回错误\n乙和丙均未进入\n忽略特殊顺序与装载限制",
@@ -1416,19 +1457,20 @@
           "hint": "找最早一个尚未产生的必要接口。",
           "why": "A 未发布使乙等待，B 随之缺失使丙等待。先解释甲的失败，再验证依赖链是否推进。",
           "next": "保留甲的状态与输入，修复后逐项确认 A、乙、B、丙。",
+          "prereq": [],
+          "section": 2,
+          "level": 1,
           "optionFeedback": [
             "丙尚无执行条件，改日志位置不解释原因。",
             "普通依赖链不会因交换文件位置自动满足。",
             "当前没有 B 已存在的证据。",
             "对。先处理第一处未产生的必要输出。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s2-m"
+          ]
         },
         {
+          "id": "edk2-c2-s2-h",
           "node": "boot",
-          "section": 5,
+          "kind": "training",
           "title": "接口已满足，为什么仍无入口",
           "scene": "教学 PEIM 丙的普通依赖已核对，当前依赖求值为 TRUE。",
           "evidence": "丙所在 FV 与文件已经发现\n所需 PPI 的 GUID 与实例已确认\n丙映像装载返回 EFI_LOAD_ERROR\n无丙入口记录",
@@ -1443,15 +1485,15 @@
           "hint": "依赖满足与映像成功装载是两个检查点。",
           "why": "当前第一处明确失败在装载。先核对相关映像与提取、验证和装载结果；没有丙的入口执行证据，不应先改其后半段业务。",
           "next": "按丙的文件 GUID、所在 FV 和装载状态定位具体失败调用。",
+          "prereq": [],
+          "section": 5,
+          "level": 2,
           "optionFeedback": [
             "接口和依赖已有确认，先解释当前装载失败。",
             "条目提前不使损坏或不支持的映像自动装载成功。",
             "对。它对应已观测的首个失败边界。",
             "入口尚未执行，修改后半段不能直接解释此次装载错误。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s2-h"
+          ]
         }
       ],
       "reference": {
@@ -1501,8 +1543,9 @@
       ],
       "questions": [
         {
+          "id": "edk2-c2-s3-e",
           "node": "boot",
-          "section": 2,
+          "kind": "training",
           "title": "服务刚成功，已完成哪一步",
           "scene": "你单步观察到本课固定版本的 PeiInstallPeiMemory 返回。",
           "evidence": "永久范围写入核心数据\nSwitchStackSignal = TRUE\n尚未回到调度器的切栈检查",
@@ -1517,19 +1560,20 @@
           "hint": "按该函数的实际写入行为回答。",
           "why": "它记录范围并设置请求。是否有效、是否完成换栈和对象迁移，还需后续观测。",
           "next": "回到调度器追检查点，并记录迁移前后 SP 与关键对象。",
+          "prereq": [],
+          "section": 2,
+          "level": 0,
           "optionFeedback": [
             "对。返回状态与后续阶段完成分开记录。",
             "通用服务不替代全部硬件训练与验收。",
             "当前还没执行到后续切栈检查。",
             "核心无法自动理解全部私有结构的引用。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s3-e"
+          ]
         },
         {
+          "id": "edk2-c2-s3-m",
           "node": "boot",
-          "section": 4,
+          "kind": "training",
           "title": "哪一个指针不该一起加偏移",
           "scene": "教学模块有一个早期堆缓冲区地址和一个固定 UART MMIO 地址。",
           "evidence": "临时堆将迁往新区域\nUART 物理寄存器地址不变\n两字段均用64位保存",
@@ -1544,19 +1588,20 @@
           "hint": "类型宽度不决定对象所有权和地址种类。",
           "why": "堆对象可能需要迁移和更新引用，固定 MMIO 属于另一类地址。是否改变它由平台映射契约决定，不能按堆偏移处理。",
           "next": "给每个地址标对象、旧位置、新位置和负责更新的一方。",
+          "prereq": [],
+          "section": 4,
+          "level": 1,
           "optionFeedback": [
             "相同整数类型不代表相同地址语义。",
             "清零会丢失仍需使用的有效地址。",
             "对。先分类，再按契约处理存活引用。",
             "字节复制不会自动修正自定义内层指针。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s3-m"
+          ]
         },
         {
+          "id": "edk2-c2-s3-h",
           "node": "boot",
-          "section": 5,
+          "kind": "training",
           "title": "外层接口没错，内层上下文过期",
           "scene": "迁移后多个核心服务正常，某平台 PPI 方法访问 CallbackContext 时异常。",
           "evidence": "PPI 外层地址已核对\nCallbackContext 仍指向旧早期堆\n接口约定该数据需存活到本次调用",
@@ -1571,15 +1616,15 @@
           "hint": "外层描述符正确，不保证自定义载荷与内层引用有效。",
           "why": "第一处明确缺口是平台私有上下文仍引用旧区域。应核对数据是否按契约迁移、引用何时更新以及消费者是否持有旧副本。",
           "next": "对照迁移前后上下文、载荷副本和所有存活消费者。",
+          "prereq": [],
+          "section": 5,
+          "level": 2,
           "optionFeedback": [
             "重复注册不解释已经失效的私有引用，还可能违反调用时序。",
             "对。它直接针对当前已知的失效引用。",
             "外层重建不会自动修复内层旧地址。",
             "字段类型和地址语义不同，不能一律加同一偏移。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s3-h"
+          ]
         }
       ],
       "reference": {
@@ -1629,8 +1674,9 @@
       ],
       "questions": [
         {
+          "id": "edk2-c2-s4-e",
           "node": "boot",
-          "section": 1,
+          "kind": "training",
           "title": "哪种数据适合交给 DXE",
           "scene": "PEI 已发现系统内存，并有一段仍需保留的固件对象。",
           "evidence": "DXE 需要知道资源范围和已占用区间\n不要求继续调用早期硬件接口",
@@ -1645,19 +1691,20 @@
           "hint": "区分交数据、提供阶段内接口和输出日志。",
           "why": "HOB 承载 PI 阶段之间的数据。资源和已占用范围需按实际契约一致描述，不能只交一条总容量。",
           "next": "核对相关 HOB 类型、范围、载荷与生命周期。",
+          "prereq": [],
+          "section": 1,
+          "level": 0,
           "optionFeedback": [
             "临时对象地址不提供跨阶段有效性保证。",
             "串口输出不会建立 DXE 可消费的数据结构。",
             "PPI 方法不能无条件作为 DXE 服务继续调用。",
             "对。用约定格式明确表达资源与占用。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s4-e"
+          ]
         },
         {
+          "id": "edk2-c2-s4-m",
           "node": "boot",
-          "section": 3,
+          "kind": "training",
           "title": "装载还没开始的那次成功",
           "scene": "PEI 已调度 PeimInitializeDxeIpl，DXE IPL PPI 安装成功，但核心尚未调用它的 Entry。",
           "evidence": "模块入口返回成功\nPPI 已存在\n无 DxeLoadCore 执行证据",
@@ -1672,19 +1719,20 @@
           "hint": "发布接口和调用接口是两件事。",
           "why": "第一次成功先确认 DXE IPL 接口已发布。PeiCore 后续调用 Entry 才进入实际 DxeLoadCore 路径。",
           "next": "在 PeiMain.c 找定位 DXE IPL PPI 与 Entry 调用的地方。",
+          "prereq": [],
+          "section": 3,
+          "level": 1,
           "optionFeedback": [
             "对。接口注册与最终装载分别取证。",
             "还没有实际装载与核心入口证据。",
             "当前仍在 PEI，设备连接更靠后。",
             "没有 Linux 入口或根盘证据。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s4-m"
+          ]
         },
         {
+          "id": "edk2-c2-s4-h",
           "node": "boot",
-          "section": 5,
+          "kind": "training",
           "title": "核心已进入，交接列表坏了",
           "scene": "正确映像的 DxeMain 已命中，入口 HOB 指针可读，但遍历到某 GUID HOB 后长度越界。",
           "evidence": "PEI 最终快照中该 HOB 长度已异常\nDXE 第一次读取与该快照一致\n尚未调度设备驱动",
@@ -1699,15 +1747,15 @@
           "hint": "输入在交接前已坏，而且尚未进入设备驱动。",
           "why": "PEI 最后快照已显示异常，应先追生产和早期迁移，不把已到达核心的故障退回成单纯没跳入，也不先查下游设备。",
           "next": "锁定最后一个合法 HOB 与首个异常块，对照生产者与列表边界。",
+          "prereq": [],
+          "section": 5,
+          "level": 2,
           "optionFeedback": [
             "设备驱动尚未调度，输入在 PEI 结束时已异常。",
             "扩大空闲范围不能修复错误的块长度和遍历边界。",
             "对。沿最早已经异常的数据回查。",
             "核心正确入口已有证据，当前缺口在交接数据。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c2-s4-h"
+          ]
         }
       ],
       "reference": {
@@ -1757,8 +1805,9 @@
       ],
       "questions": [
         {
+          "id": "edk2-c3-s1-e",
           "node": "uefi-storage",
-          "section": 3,
+          "kind": "training",
           "title": "入口成功是否等于控制器 Start",
           "scene": "教学驱动采用 UEFI 驱动模型，入口主要安装 Driver Binding。",
           "evidence": "驱动入口 EFI_SUCCESS\n绑定协议安装成功\n目标控制器暂无 Start 记录",
@@ -1773,19 +1822,20 @@
           "hint": "先确认这次成功发生在模块注册还是设备管理。",
           "why": "模块入口成功与目标控制器执行 Start 属于不同边界。接下来应查连接和对应方法。",
           "next": "对齐目标控制器句柄，查 ConnectController、Supported 与 Start。",
+          "prereq": [],
+          "section": 3,
+          "level": 0,
           "optionFeedback": [
             "没有控制器初始化与 namespace 证据。",
             "UEFI 模块入口不证明 Linux 状态。",
             "对。入口注册成功还要继续验证设备管理。",
             "EFI 文件属于更后面的文件系统与启动层。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c3-s1-e"
+          ]
         },
         {
+          "id": "edk2-c3-s1-m",
           "node": "uefi-storage",
-          "section": 5,
+          "kind": "training",
           "title": "Supported 成功，Start 打开失败",
           "scene": "目标驱动 Supported 成功，Start 在以管理者方式打开接口时返回错误。",
           "evidence": "目标句柄已确认\n所需协议确实存在\nStart 的 OpenProtocol 失败\n尚无控制器队列初始化",
@@ -1800,19 +1850,20 @@
           "hint": "协议存在不等于当前驱动有正确的管理关系。",
           "why": "先检查是否已被其他驱动管理、打开属性和代理是否符合规则，以及前次失败是否留有状态。",
           "next": "保留目标句柄、设备路径与相应协议打开信息。",
+          "prereq": [],
+          "section": 5,
+          "level": 1,
           "optionFeedback": [
             "启动项顺序不能解释该次协议打开失败。",
             "对。当前缺口就在接口管理关系与失败状态。",
             "MCFG 只涉及配置访问，不证明存储初始化。",
             "不能把尚未初始化的下游对象记成存在。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c3-s1-m"
+          ]
         },
         {
+          "id": "edk2-c3-s1-h",
           "node": "pci",
-          "section": 5,
+          "kind": "training",
           "title": "能读盘，但自动启动指向旧分区",
           "scene": "教学记录确认目标 NVMe 的 Start 成功，BAR 可用，Block I/O 读成功，文件系统也可浏览。",
           "evidence": "自动启动失败\nBoot#### 指向旧分区\n手动从目标分区执行正确架构的同一加载文件成功",
@@ -1827,21 +1878,291 @@
           "hint": "现有证据已推进到加载文件与启动选择，并提供了路径差异。",
           "why": "受控的自动／手动差异直接支持先核对启动项路径。它不排除所有其他风险，也不能证明 Linux 后续存储一定正常。",
           "next": "先保存原启动项，再按确认后的目标路径做可恢复的修改与复测。",
+          "prereq": [],
+          "section": 5,
+          "level": 2,
           "optionFeedback": [
             "现有证据已确认 Start 和读盘，应先检验自动与手动的路径差异。",
             "没有新增 BAR 失败证据，且当前已能通过文件系统读取。",
             "手动路径成功不能排除自动项指向旧分区，Linux 也尚无失败证据。",
             "对。先检验当前最直接的路径差异。"
-          ],
-          "kind": "training",
-          "prereq": [],
-          "id": "edk2-c3-s1-h"
+          ]
         }
       ],
       "reference": {
         "title": "PCI 总线驱动的入口与 Driver Binding",
         "body": "读 PciBusEntryPoint 如何注册 gPciBusDriverBinding，再到 Core/Dxe/Hand/DriverSupport.c 找 CoreConnectController、CoreConnectSingleController 和 Supported／Start 调用。另读 Dispatcher.c 的装载与启动，分别画出调度链和连接链。",
         "url": "https://github.com/tianocore/edk2/blob/fbe0805b2091393406952e84724188f8c1941837/MdeModulePkg/Bus/Pci/PciBusDxe/PciBus.c"
+      }
+    },
+    {
+      "id": "fdt-w49-01",
+      "title": "设备树复测：从属性读出两个方向",
+      "layer": "RISC-V · FDT 与 PCIe 主桥",
+      "goal": "能用主桥属性解释枚举读和 BAR 访问的不同地址入口。",
+      "sections": [
+        {
+          "title": "先确认谁提供了这份树",
+          "body": "从 QEMU 启动参数或固件配置拿到的 DTB 只是候选。在走设备树启动的 Linux 中，先找运行中的树，核对型号、主桥路径、compatible 及属性。假设仓库里 reg 已经改过，运行树还是旧地址，这时改驱动无法回答启动链为什么选了另一份树。记录实际树、源码、传递链的三个位置，直到同一份树从生成一路对到内核所见。"
+        },
+        {
+          "title": "配置访问和 CPU 访问设备寄存器",
+          "body": "以通用 ECAM 绑定为例，reg 描述配置访问窗口，系统从那里读设备的 Vendor ID 和配置寄存器。ranges 记录 PCI 子地址到父总线地址的窗口映射。把两条路径画开：第一条为 CPU 通过配置窗口定位 PCI 功能，第二条为驱动通过已分配且映射好的 BAR 与上游桥窗口访问设备寄存器。在一个简化的映射例子里，PCI 子窗口起点 0x40000000，CPU 父窗口起点 0x80000000。BAR 分配在 PCI 地址 0x40002000 时，映射对应 0x80002000。这个例子省略了属性编码与窗口类型，实际 DTS 要按节点的地址单元解码。"
+        },
+        {
+          "title": "把一个错误现象拆成两次验证",
+          "body": "假设 lspci 能显示端点的数字 ID，但驱动读取控制寄存器超时。首先保留配置访问成功这一事实。然后对照端点 BAR 及资源大小，再检查上游桥转发窗口和主桥 ranges 的覆盖关系。如果发现 Linux 已记录的 BAR 资源与实际窗口一致，才继续验证设备状态、驱动时序等候选。不要用只在源码里存在的映射直接解释现场。把现象和推断分开是本节的验收。"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fdt-w49-01-e",
+          "node": "fdt",
+          "kind": "training",
+          "title": "判断现场哪份设备树生效",
+          "scene": "板卡源码刚修改。",
+          "evidence": "运行树 reg=旧值；仓库 DTS reg=新值",
+          "q": "先查哪里？",
+          "options": [
+            "驱动是否启用 DMA",
+            "DTB 的打包、选择和交接",
+            "驱动是否创建块设备"
+          ],
+          "answer": 1,
+          "hint": "对比运行值和仓库值。",
+          "why": "当前内核看到的是旧值，先查运行描述的来源。",
+          "next": "记录启动介质与实际运行树。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
+        },
+        {
+          "id": "fdt-w49-01-m",
+          "node": "fdt",
+          "kind": "training",
+          "title": "算一个窗口映射",
+          "scene": "通用 ECAM 主桥，以下只列相关窗口。",
+          "evidence": "reg=0x30000000；ranges: 0x40000000→0x80000000；BAR=0x40002000",
+          "q": "CPU 对应地址是哪一个？",
+          "options": [
+            "0x80002000",
+            "0x30002000",
+            "0x40000000"
+          ],
+          "answer": 0,
+          "hint": "在父窗口起点加上子窗口内偏移。",
+          "why": "偏移为 0x2000，父窗口起点为 0x80000000。",
+          "next": "回到真实节点，把窗口类型与长度也写下来。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
+        },
+        {
+          "id": "fdt-w49-01-h",
+          "node": "pci",
+          "kind": "training",
+          "title": "证据停在 BAR 访问",
+          "scene": "配置读可稳定复现成功。",
+          "evidence": "端点 VID/DID 可读；驱动访问设备寄存器超时",
+          "q": "最合适的下一组取证是？",
+          "options": [
+            "只确认 BootOrder",
+            "重写 reg 试运行",
+            "检查 BAR、主桥映射及父桥是否转发"
+          ],
+          "answer": 2,
+          "hint": "已证实的配置路径先保留。",
+          "why": "枚举已到端点，下一步验证 CPU 到设备寄存器的访问路径。",
+          "next": "画出父桥和端点的窗口覆盖图。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
+        }
+      ],
+      "reference": {
+        "title": "Linux 通用 ECAM 主桥设备树绑定",
+        "body": "对照本文的字段含义和验证顺序。案例里的地址、设备和日志均为模拟。",
+        "url": "https://github.com/torvalds/linux/blob/master/Documentation/devicetree/bindings/pci/host-generic-pci.yaml"
+      }
+    },
+    {
+      "id": "fdt-w49-02",
+      "title": "配置空间可读，怎样找资源窗口断点",
+      "layer": "BIOS 与 Linux · PCI 资源",
+      "goal": "用同一次冷启动的父桥和端点记录定位资源分配问题。",
+      "sections": [
+        {
+          "title": "从固件到 Linux 保留两份可比结果",
+          "body": "有时固件 Shell 能列出一张 PCIe 卡，Linux 也能读 ID，但 Linux 日志提示某个 BAR 无空间。先把两份记录限定在同一次启动并用稳定身份对齐。Shell 观察到的枚举、Linux 接管后的资源配置和驱动结果分别记。如果系统会重新分配资源，两个阶段的 BDF 或地址可能不同，可以用拓扑与设备身份辅助匹配，不能仅凭一个地址字符串对号入座。"
+        },
+        {
+          "title": "检查容器能否完整覆盖",
+          "body": "端点资源要放在合适类型的窗口里，还要满足大小和对齐。看 Linux 日志报告哪个 BAR 没空间，再用 lspci -tv 找上游桥，用 lspci -vv 核对桥窗口及设备 BAR。若端点申请 64 MiB 而一路上的桥只有 32 MiB 同类型可用窗口，这一层就无法容纳它。即使桥看似够大，仍要检查主桥可用范围，以及对齐后剩余空间是否连续。只看到端点出现在树上不代表资源已满足。"
+        },
+        {
+          "title": "制定能反驳当前判断的 A/B",
+          "body": "先复现相同板卡组合和启动方式，记下失配范围、第一处失败日志以及成功对照。调整资源策略可作为待验证候选。选择能只改变一项配置的实验，在修改前记录回退基线。验收分为 BAR 分配、驱动绑定、设备功能和重启回归；只做到资源赋值，仍不能说业务已恢复。若换成一张资源需求小的卡能工作，也只证明对应组合成立。"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fdt-w49-02-e",
+          "node": "pci",
+          "kind": "training",
+          "title": "从端点找到父桥",
+          "scene": "机器经由 PCIe Switch 连接设备。",
+          "evidence": "lspci -nn 能读到端点；日志提示 BAR 无空间",
+          "q": "先用哪条工具操作补齐拓扑？",
+          "options": [
+            "读启动项变量",
+            "执行 lspci -tv",
+            "从应用层重装驱动"
+          ],
+          "answer": 1,
+          "hint": "先找端点的上游桥。",
+          "why": "树形拓扑能定位到需要核对的桥。",
+          "next": "再按父桥 BDF 查看详细窗口。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
+        },
+        {
+          "id": "fdt-w49-02-m",
+          "node": "pci",
+          "kind": "training",
+          "title": "判断窗口是否装得下",
+          "scene": "同类型桥窗口仅余 32 MiB 连续空间。",
+          "evidence": "BAR 申请 64 MiB；没有其他同类型窗口",
+          "q": "这一级能完成分配吗？",
+          "options": [
+            "能，配置读通过即可",
+            "能，分成两个 32 MiB BAR",
+            "不能，现有连续空间不足"
+          ],
+          "answer": 2,
+          "hint": "比较的是同一资源的连续容量。",
+          "why": "一个 BAR 所需的空间不能由任意分散窗口拼接。",
+          "next": "确认更上游的主桥是否有可扩展资源。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
+        },
+        {
+          "id": "fdt-w49-02-h",
+          "node": "uefi-storage",
+          "kind": "training",
+          "title": "复测时拆开验收",
+          "scene": "调整资源策略之后做对照。",
+          "evidence": "故障机曾无 BAR；新版本已经显示 BAR 分配成功",
+          "q": "可以写下哪条结论？",
+          "options": [
+            "资源分配已恢复，驱动和 I/O 待验证",
+            "已确认系统盘可启动",
+            "已排除所有 PCIe 供电和时序问题"
+          ],
+          "answer": 0,
+          "hint": "逐层只写当次已观察到的结果。",
+          "why": "看到 BAR 分配成功只说明该分配步骤通过。",
+          "next": "核对驱动状态和读操作，再验证重启。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
+        }
+      ],
+      "reference": {
+        "title": "Linux PCI 驱动文档",
+        "body": "对照本文的字段含义和验证顺序。案例里的地址、设备和日志均为模拟。",
+        "url": "https://docs.kernel.org/PCI/pci.html"
+      }
+    },
+    {
+      "id": "fdt-w49-03",
+      "title": "同一端点跨层验收：识别到可以读盘",
+      "layer": "UEFI 与 Linux · NVMe",
+      "goal": "把固件识别、启动候选、OS 块设备和实际读取分开验收。",
+      "sections": [
+        {
+          "title": "写一张观测表",
+          "body": "设想同一块通用 NVMe 测试盘，在 UEFI 有控制器记录，Linux 也能看到 PCI 功能。为控制器、命名空间、固件块设备、分区或文件系统、启动候选、Linux 块设备各写一行。每行填写本轮证据、状态和下一条观测。这能推翻一些看似合理但超出证据的判断，例如把 OS 识别控制器写成“已确认 UEFI 能从这块盘启动”。"
+        },
+        {
+          "title": "让同一个症状指向不同断点",
+          "body": "如果缺 PCI 功能，回到链路、拓扑和配置访问。如果功能存在但驱动没有绑定，查看实际绑定及 probe 日志。若控制器初始化成功但没有命名空间，检查 Namespace 识别。这时讨论分区或文件系统太早。若 UEFI Block I/O 已经出现且能读取，而启动候选依然缺失，继续核对分区、文件系统、设备路径与引导文件。这里把操作系统的可读结果和固件的可读结果分开。"
+        },
+        {
+          "title": "练习如何结束一次排障",
+          "body": "假设静态快照显示 PCI 功能、UEFI Block I/O 和分区都在，同次启动的菜单缺少有效项，而 Linux 已能只读访问数据。此时先限定可重复的差异是固件启动候选。记录缺失的设备路径、EFI 文件或策略证据，选择一项进行低风险验证。结案记录要写清设备身份、测试轮次、最后成功层、第一失败层，以及修正后重测的场景。测试数据使用你有权限的模拟环境。"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fdt-w49-03-e",
+          "node": "block",
+          "kind": "training",
+          "title": "控制器可见但没有块设备",
+          "scene": "Linux 上已经探测到控制器。",
+          "evidence": "lspci 有 VID/DID；lsblk 无相关 NVMe 块设备",
+          "q": "下一步先看什么？",
+          "options": [
+            "核对驱动绑定与 Namespace 初始化日志",
+            "重建文件系统",
+            "仅核对 UEFI 的启动顺序"
+          ],
+          "answer": 0,
+          "hint": "先找到块设备创建前的第一处缺口。",
+          "why": "PCI 功能可见之后还要验证驱动和命名空间。",
+          "next": "按同轮设备 BDF 对齐日志。",
+          "prereq": [],
+          "section": 0,
+          "level": 0
+        },
+        {
+          "id": "fdt-w49-03-m",
+          "node": "uefi-boot",
+          "kind": "training",
+          "title": "固件可读块设备但菜单无项",
+          "scene": "UEFI Shell 能读目标盘上的分区内容。",
+          "evidence": "BLK/FS 可访问；菜单无对应有效项",
+          "q": "优先检查哪一层？",
+          "options": [
+            "网卡 PXE 链路速率",
+            "该盘的 PCI 配置窗口大小",
+            "启动设备路径、对应 EFI 文件和 BDS 策略"
+          ],
+          "answer": 2,
+          "hint": "已有文件系统可读信息。",
+          "why": "已走过枚举与块读，缺口在启动候选及加载路径。",
+          "next": "对照实际文件路径与启动变量。",
+          "prereq": [],
+          "section": 1,
+          "level": 1
+        },
+        {
+          "id": "fdt-w49-03-h",
+          "node": "boot",
+          "kind": "training",
+          "title": "给跨层现场写一句结论",
+          "scene": "要求给出最窄且可复现的结论。",
+          "evidence": "Linux 只读通过；UEFI Block I/O 可读；固件无有效启动项",
+          "q": "哪句话最符合本轮证据？",
+          "options": [
+            "NVMe 驱动已在两个阶段完整验收",
+            "已证实两边能读，固件启动路径仍待定位",
+            "整个固件的存储枚举失败"
+          ],
+          "answer": 1,
+          "hint": "不要用最终故障覆盖已验证的下层。",
+          "why": "两边可读和能启动是独立的验收结果。",
+          "next": "保留成功读取的证据并定位启动项缺失。",
+          "prereq": [],
+          "section": 2,
+          "level": 2
+        }
+      ],
+      "reference": {
+        "title": "Linux PCI 驱动文档",
+        "body": "对照本文的字段含义和验证顺序。案例里的地址、设备和日志均为模拟。",
+        "url": "https://docs.kernel.org/PCI/pci.html"
       }
     }
   ],
